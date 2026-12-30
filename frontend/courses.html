@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses — Student Attendance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-light">
+  <div id="navbarMount"></div>
+  <div class="container pb-5">
+    <div id="alertMount"></div>
+    <div class="card mb-4">
+      <div class="card-header fw-semibold" id="cTitle">Add Course</div>
+      <div class="card-body">
+        <form id="courseForm" class="row g-3">
+          <input type="hidden" id="cId" />
+          <div class="col-md-3"><input type="text" id="courseCode" class="form-control" placeholder="Code (e.g. CS-511)" required /></div>
+          <div class="col-md-6"><input type="text" id="courseName" class="form-control" placeholder="Course Name" required /></div>
+          <div class="col-md-3"><input type="number" id="creditHours" class="form-control" min="1" max="6" placeholder="Credits (1-6)" required /></div>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit" id="cSubmit">Save Course</button>
+            <button class="btn btn-secondary d-none" type="button" id="cCancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <input type="text" id="cSearch" class="form-control" placeholder="Search courses..." />
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-dark">
+            <tr><th>Code</th><th>Name</th><th>Credit Hours</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="cBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="api.js"></script>
+  <script>
+    renderNavbar('courses');
+    let coursesCache = [];
+
+    async function loadCourses() {
+      const q = encodeURIComponent(document.getElementById('cSearch').value);
+      const res = await fetch(`${API_BASE}/courses?search=${q}`);
+      coursesCache = await res.json();
+      document.getElementById('cBody').innerHTML = coursesCache.map(c => `
+        <tr>
+          <td>${c.course_code}</td><td>${c.course_name}</td><td>${c.credit_hours}</td>
+          <td>
+            <button class="btn btn-sm btn-warning me-1" onclick="editCourse(${c.course_id})">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="delCourse(${c.course_id})">Delete</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    window.editCourse = (id) => {
+      const c = coursesCache.find(x => x.course_id === id);
+      if (!c) return;
+      document.getElementById('cId').value = c.course_id;
+      document.getElementById('courseCode').value = c.course_code;
+      document.getElementById('courseName').value = c.course_name;
+      document.getElementById('creditHours').value = c.credit_hours;
+      document.getElementById('cTitle').textContent = 'Edit Course';
+      document.getElementById('cSubmit').textContent = 'Update Course';
+      document.getElementById('cCancel').classList.remove('d-none');
+    };
+
+    function resetCourseForm() {
+      document.getElementById('courseForm').reset();
+      document.getElementById('cId').value = '';
+      document.getElementById('cTitle').textContent = 'Add Course';
+      document.getElementById('cSubmit').textContent = 'Save Course';
+      document.getElementById('cCancel').classList.add('d-none');
+    }
+
+    window.delCourse = async (id) => {
+      if (!confirm('Delete this course?')) return;
+      const res = await fetch(`${API_BASE}/courses/${id}`, { method: 'DELETE' });
+      const d = await res.json();
+      showAlert(d.message || d.error, res.ok ? 'success' : 'danger');
+      loadCourses();
+    };
+
+    document.getElementById('courseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('cId').value;
+      const payload = {
+        course_code: document.getElementById('courseCode').value,
+        course_name: document.getElementById('courseName').value,
+        credit_hours: document.getElementById('creditHours').value
+      };
+      const res = await fetch(id ? `${API_BASE}/courses/${id}` : `${API_BASE}/courses`, {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      showAlert(d.message || d.error, res.ok ? 'success' : 'danger');
+      if (res.ok) { resetCourseForm(); loadCourses(); }
+    });
+
+    document.getElementById('cCancel').addEventListener('click', resetCourseForm);
+    document.getElementById('cSearch').addEventListener('input', loadCourses);
+    loadCourses();
+  </script>
+</body>
+</html>

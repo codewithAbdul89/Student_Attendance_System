@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Student Attendance System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-light">
+  <div id="navbarMount"></div>
+  <div class="container pb-5">
+    <div id="alertMount"></div>
+    <h3 class="mb-3">Main Dashboard</h3>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Students</div><div id="dStudents" class="fs-3 fw-bold">0</div></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Courses</div><div id="dCourses" class="fs-3 fw-bold">0</div></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Sections</div><div id="dSections" class="fs-3 fw-bold">0</div></div></div>
+      <div class="col-md-3"><div class="card p-3"><div class="text-muted small">Attendance Logs</div><div id="dAttendance" class="fs-3 fw-bold">0</div></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Present</div><div id="dPresent" class="fs-4 fw-bold text-success">0</div></div></div>
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Absent</div><div id="dAbsent" class="fs-4 fw-bold text-danger">0</div></div></div>
+      <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Late / Leave</div><div id="dOther" class="fs-4 fw-bold text-warning">0</div></div></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <a href="attendance.html" class="btn btn-primary">Mark Attendance</a>
+      <a href="students.html" class="btn btn-outline-dark">Manage Students</a>
+      <a href="courses.html" class="btn btn-outline-dark">Manage Courses</a>
+    </div>
+  </div>
+  <div class="text-center">
+    Developed by Abdul Rehman
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="api.js"></script>
+  <script>
+    renderNavbar('home');
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/dashboard`);
+        const d = await res.json();
+        document.getElementById('dStudents').textContent = d.total_students;
+        document.getElementById('dCourses').textContent = d.total_courses;
+        document.getElementById('dSections').textContent = d.total_sections;
+        document.getElementById('dAttendance').textContent = d.total_attendance;
+        document.getElementById('dPresent').textContent = d.present_count;
+        document.getElementById('dAbsent').textContent = d.absent_count;
+        document.getElementById('dOther').textContent = d.other_count;
+      } catch {
+        showAlert('Could not connect to backend on http://localhost:5000', 'danger');
+      }
+    })();
+  </script>
+</body>
+</html>

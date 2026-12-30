@@ -1,0 +1,10 @@
+# Environment variables
+.env
+.env.*
+
+# Node modules (root and subfolders)
+node_modules/
+
+# Build folders
+dist/
+build/

@@ -1,0 +1,4 @@
+.badge-Present { background-color: #198754; }
+.badge-Absent { background-color: #dc3545; }
+.badge-Late { background-color: #ffc107; color: #000; }
+.badge-Leave { background-color: #0dcaf0; color: #000; }
